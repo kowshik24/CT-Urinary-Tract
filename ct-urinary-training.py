@@ -61,13 +61,13 @@ class Config:
     TEST_RATIO = 0.15
     
     # Device configuration
-    DEVICE = torch.device('cuda' if torch. cuda.is_available() else 'cpu')
+    DEVICE = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     NUM_WORKERS = 2  # Reduced for Colab stability
 
 # Create output directories
 os.makedirs(Config.OUTPUT_DIR, exist_ok=True)
 os.makedirs(os.path.join(Config.OUTPUT_DIR, 'checkpoints'), exist_ok=True)
-os.makedirs(os. path.join(Config.OUTPUT_DIR, 'plots'), exist_ok=True)
+os.makedirs(os.path.join(Config.OUTPUT_DIR, 'plots'), exist_ok=True)
 
 # Verify dataset path
 def verify_dataset_path():
@@ -75,9 +75,9 @@ def verify_dataset_path():
     print("\nVerifying dataset path...")
     print(f"Looking for dataset at:  {Config.DATASET_PATH}")
     
-    if os.path.exists(Config. DATASET_PATH):
+    if os.path.exists(Config.DATASET_PATH):
         print("✓ Dataset path exists!")
-        contents = os.listdir(Config. DATASET_PATH)
+        contents = os.listdir(Config.DATASET_PATH)
         print(f"Contents: {contents}")
         return True
     else:
@@ -105,7 +105,7 @@ def verify_dataset_path():
                 items = os.listdir(mydrive_path)
                 for item in items[: 20]:  # Show first 20 items
                     item_path = os.path.join(mydrive_path, item)
-                    if os.path. isdir(item_path):
+                    if os.path.isdir(item_path):
                         print(f"📁 {item}")
                     else:
                         print(f"📄 {item}")
@@ -127,7 +127,7 @@ def download_pretrained_weights():
     """Extract RadImageNet pretrained weights"""
     print("\nChecking RadImageNet pretrained weights...")
     
-    if not os.path. exists(Config.PRETRAINED_WEIGHTS_PATH):
+    if not os.path.exists(Config.PRETRAINED_WEIGHTS_PATH):
         print("="*80)
         print("PRETRAINED WEIGHTS NOT FOUND")
         print("="*80)
@@ -139,7 +139,7 @@ def download_pretrained_weights():
         print("✓ Pretrained weights file found!")
     
     # Extract the zip file
-    if not os.path.exists(Config. EXTRACTED_WEIGHTS_PATH):
+    if not os.path.exists(Config.EXTRACTED_WEIGHTS_PATH):
         print("Extracting pretrained weights...")
         try:
             with zipfile.ZipFile(Config.PRETRAINED_WEIGHTS_PATH, 'r') as zip_ref:
@@ -152,8 +152,8 @@ def download_pretrained_weights():
         print("✓ Pretrained weights already extracted!")
     
     # List contents
-    if os.path.exists(Config. EXTRACTED_WEIGHTS_PATH):
-        contents = os.listdir(Config. EXTRACTED_WEIGHTS_PATH)
+    if os.path.exists(Config.EXTRACTED_WEIGHTS_PATH):
+        contents = os.listdir(Config.EXTRACTED_WEIGHTS_PATH)
         print(f"Available weight files: {contents}")
     
     return True
@@ -162,7 +162,7 @@ def download_pretrained_weights():
 class CTUrinaryTractDataset(Dataset):
     def __init__(self, image_paths, labels, transform=None):
         self.image_paths = image_paths
-        self. labels = labels
+        self.labels = labels
         self.transform = transform
     
     def __len__(self):
@@ -210,7 +210,7 @@ def prepare_dataset():
         # Count images in this class
         class_images = []
         for img_name in os.listdir(class_path):
-            if img_name.lower().endswith(('.png', '. jpg', '.jpeg', '.dcm', '.tif', '.tiff', '.bmp')):
+            if img_name.lower().endswith(('.png', '.jpg', '.jpeg', '.dcm', '.tif', '.tiff', '.bmp')):
                 img_path = os.path.join(class_path, img_name)
                 class_images.append(img_path)
                 image_paths.append(img_path)
@@ -245,7 +245,7 @@ def prepare_dataset():
     # First split: 75% train, 25% temp (val+test)
     train_paths, temp_paths, train_labels, temp_labels = train_test_split(
         image_paths, labels, 
-        test_size=(1 - Config. TRAIN_RATIO),
+        test_size=(1 - Config.TRAIN_RATIO),
         random_state=RANDOM_STATE,
         stratify=labels
     )
@@ -270,19 +270,19 @@ def prepare_dataset():
 def get_transforms():
     """Get data augmentation transforms"""
     train_transform = transforms.Compose([
-        transforms.Resize((Config.IMG_SIZE, Config. IMG_SIZE)),
-        transforms. RandomHorizontalFlip(p=0.5),
+        transforms.Resize((Config.IMG_SIZE, Config.IMG_SIZE)),
+        transforms.RandomHorizontalFlip(p=0.5),
         transforms.RandomRotation(10),
         transforms.RandomAffine(degrees=0, translate=(0.1, 0.1)),
-        transforms. ColorJitter(brightness=0.2, contrast=0.2),
+        transforms.ColorJitter(brightness=0.2, contrast=0.2),
         transforms.ToTensor(),
-        transforms. Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+        transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
     ])
     
     val_test_transform = transforms.Compose([
         transforms.Resize((Config.IMG_SIZE, Config.IMG_SIZE)),
         transforms.ToTensor(),
-        transforms. Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+        transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
     ])
     
     return train_transform, val_test_transform
@@ -304,7 +304,7 @@ def load_model_with_radimagenet_weights(model_name, num_classes, weights_path):
         if os.path.exists(weight_file):
             try:
                 radimagenet_weights = torch.load(weight_file, map_location=Config.DEVICE)
-                model. load_state_dict(radimagenet_weights, strict=False)
+                model.load_state_dict(radimagenet_weights, strict=False)
                 print("✓ Loaded RadImageNet weights for ResNet50")
             except Exception as e:
                 print(f"⚠ Error loading weights: {e}")
@@ -316,7 +316,7 @@ def load_model_with_radimagenet_weights(model_name, num_classes, weights_path):
         # Replace final layer
         num_ftrs = model.fc.in_features
         model.fc = nn.Sequential(
-            nn. Dropout(0.5),
+            nn.Dropout(0.5),
             nn.Linear(num_ftrs, num_classes)
         )
     
@@ -324,7 +324,7 @@ def load_model_with_radimagenet_weights(model_name, num_classes, weights_path):
         model = models.densenet121(weights=None)
         weight_file = os.path.join(weights_path, 'DenseNet121.pt')
         
-        if os. path.exists(weight_file):
+        if os.path.exists(weight_file):
             try:
                 radimagenet_weights = torch.load(weight_file, map_location=Config.DEVICE)
                 model.load_state_dict(radimagenet_weights, strict=False)
@@ -338,7 +338,7 @@ def load_model_with_radimagenet_weights(model_name, num_classes, weights_path):
         
         # Replace final layer
         num_ftrs = model.classifier.in_features
-        model.classifier = nn. Sequential(
+        model.classifier = nn.Sequential(
             nn.Dropout(0.5),
             nn.Linear(num_ftrs, num_classes)
         )
@@ -367,7 +367,7 @@ def load_model_with_radimagenet_weights(model_name, num_classes, weights_path):
         )
         if model.aux_logits:
             num_aux_ftrs = model.AuxLogits.fc.in_features
-            model. AuxLogits.fc = nn.Linear(num_aux_ftrs, num_classes)
+            model.AuxLogits.fc = nn.Linear(num_aux_ftrs, num_classes)
     
     else:
         raise ValueError(f"Model {model_name} not supported.  Choose from:  resnet50, densenet121, inceptionv3")
@@ -388,7 +388,7 @@ def train_epoch(model, dataloader, criterion, optimizer, device):
         inputs = inputs.to(device)
         labels = labels.to(device)
         
-        optimizer. zero_grad()
+        optimizer.zero_grad()
         
         # Forward pass
         if Config.MODEL_NAME == 'inceptionv3' and model.training:
@@ -414,10 +414,10 @@ def train_epoch(model, dataloader, criterion, optimizer, device):
         
         pbar.set_postfix({'loss': f'{loss.item():.4f}'})
     
-    epoch_loss = running_loss / len(dataloader. dataset)
+    epoch_loss = running_loss / len(dataloader.dataset)
     epoch_acc = running_corrects.double() / len(dataloader.dataset)
     
-    return epoch_loss, epoch_acc. item(), all_preds, all_labels
+    return epoch_loss, epoch_acc.item(), all_preds, all_labels
 
 # Validation function
 def validate_epoch(model, dataloader, criterion, device):
@@ -439,12 +439,12 @@ def validate_epoch(model, dataloader, criterion, device):
             loss = criterion(outputs, labels)
             
             probs = torch.softmax(outputs, dim=1)
-            _, preds = torch. max(outputs, 1)
+            _, preds = torch.max(outputs, 1)
             
             running_loss += loss.item() * inputs.size(0)
-            running_corrects += torch.sum(preds == labels. data)
+            running_corrects += torch.sum(preds == labels.data)
             
-            all_preds.extend(preds. cpu().numpy())
+            all_preds.extend(preds.cpu().numpy())
             all_labels.extend(labels.cpu().numpy())
             all_probs.extend(probs.cpu().numpy())
             
@@ -484,7 +484,7 @@ def train_model(model, train_loader, val_loader, criterion, optimizer, scheduler
         scheduler.step(val_loss)
         
         # Save history
-        history['train_loss']. append(train_loss)
+        history['train_loss'].append(train_loss)
         history['train_acc'].append(train_acc)
         history['val_loss'].append(val_loss)
         history['val_acc'].append(val_acc)
@@ -506,7 +506,7 @@ def train_model(model, train_loader, val_loader, criterion, optimizer, scheduler
                 'val_loss': val_loss,
                 'val_acc': val_acc,
             }, os.path.join(Config.OUTPUT_DIR, 'checkpoints', 'best_model.pth'))
-            print(f'  ✓ Saved best model (Val Loss: {val_loss:. 4f}, Val Acc: {val_acc:.4f})')
+            print(f'  ✓ Saved best model (Val Loss: {val_loss:.4f}, Val Acc: {val_acc:.4f})')
     
     print(f'\n' + "="*80)
     print('TRAINING COMPLETED!')
@@ -539,8 +539,8 @@ def evaluate_model(model, test_loader, device, class_names):
             _, preds = torch.max(outputs, 1)
             
             all_preds.extend(preds.cpu().numpy())
-            all_labels.extend(labels. cpu().numpy())
-            all_probs.extend(probs. cpu().numpy())
+            all_labels.extend(labels.cpu().numpy())
+            all_probs.extend(probs.cpu().numpy())
     
     # Convert to numpy arrays
     all_preds = np.array(all_preds)
@@ -556,7 +556,7 @@ def evaluate_model(model, test_loader, device, class_names):
         for i, class_name in enumerate(class_names):
             binary_labels = (all_labels == i).astype(int)
             if len(np.unique(binary_labels)) > 1:  # Check if class exists in test set
-                auc = roc_auc_score(binary_labels, all_probs[: , i])
+                auc = roc_auc_score(binary_labels, all_probs[:, i])
                 auc_scores[class_name] = auc
             else:
                 auc_scores[class_name] = 0.0
@@ -578,7 +578,7 @@ def evaluate_model(model, test_loader, device, class_names):
     
     print(f"\n📈 Per-class AUC scores:")
     for class_name, auc in auc_scores.items():
-        print(f"  {class_name: 25s}: {auc:.4f}")
+        print(f"  {class_name:25s}: {auc:.4f}")
     
     print(f"\n📋 Classification Report:")
     print(classification_report(all_labels, all_preds, target_names=class_names, zero_division=0))
@@ -651,7 +651,7 @@ def plot_per_class_metrics(report, class_names):
     
     colors = ['#3498db', '#e74c3c', '#2ecc71']
     for i, metric in enumerate(metrics):
-        ax.bar(x + i * width, data[metric], width, label=metric. capitalize(), color=colors[i], alpha=0.8)
+        ax.bar(x + i * width, data[metric], width, label=metric.capitalize(), color=colors[i], alpha=0.8)
     
     ax.set_xlabel('Class', fontsize=12, fontweight='bold')
     ax.set_ylabel('Score', fontsize=12, fontweight='bold')
@@ -669,7 +669,7 @@ def plot_per_class_metrics(report, class_names):
 
 def plot_auc_scores(auc_scores):
     """Plot AUC scores per class"""
-    classes = list(auc_scores. keys())
+    classes = list(auc_scores.keys())
     scores = list(auc_scores.values())
     
     plt.figure(figsize=(12, 6))
@@ -677,7 +677,7 @@ def plot_auc_scores(auc_scores):
     
     # Add value labels on bars
     for bar in bars:
-        height = bar. get_height()
+        height = bar.get_height()
         plt.text(bar.get_x() + bar.get_width()/2., height,
                 f'{height:.3f}', ha='center', va='bottom', fontsize=11, fontweight='bold')
     
@@ -728,10 +728,10 @@ def save_results(history, test_results):
     })
     
     # Add probability columns
-    for i, class_name in enumerate(Config. CLASS_NAMES):
+    for i, class_name in enumerate(Config.CLASS_NAMES):
         predictions_df[f'prob_{class_name}'] = test_results['probabilities'][:, i]
     
-    predictions_df.to_csv(os.path.join(Config. OUTPUT_DIR, 'predictions. csv'), index=False)
+    predictions_df.to_csv(os.path.join(Config.OUTPUT_DIR, 'predictions.csv'), index=False)
     print("✓ Predictions saved to CSV")
 
 # Main function
@@ -744,7 +744,7 @@ def main():
     print(f"  Model:           {Config.MODEL_NAME}")
     print(f"  Classes:        {Config.NUM_CLASSES}")
     print(f"  Image size:     {Config.IMG_SIZE}x{Config.IMG_SIZE}")
-    print(f"  Batch size:     {Config. BATCH_SIZE}")
+    print(f"  Batch size:     {Config.BATCH_SIZE}")
     print(f"  Epochs:         {Config.NUM_EPOCHS}")
     print(f"  Learning rate:  {Config.LEARNING_RATE}")
     print(f"  Device:         {Config.DEVICE}")
@@ -772,7 +772,7 @@ def main():
     val_dataset = CTUrinaryTractDataset(val_paths, val_labels, transform=val_test_transform)
     test_dataset = CTUrinaryTractDataset(test_paths, test_labels, transform=val_test_transform)
     
-    train_loader = DataLoader(train_dataset, batch_size=Config. BATCH_SIZE, 
+    train_loader = DataLoader(train_dataset, batch_size=Config.BATCH_SIZE, 
                              shuffle=True, num_workers=Config.NUM_WORKERS, pin_memory=True)
     val_loader = DataLoader(val_dataset, batch_size=Config.BATCH_SIZE, 
                            shuffle=False, num_workers=Config.NUM_WORKERS, pin_memory=True)
@@ -788,7 +788,7 @@ def main():
     model = load_model_with_radimagenet_weights(
         Config.MODEL_NAME, 
         Config.NUM_CLASSES, 
-        Config. EXTRACTED_WEIGHTS_PATH
+        Config.EXTRACTED_WEIGHTS_PATH
     )
     
     if model is None:
@@ -799,7 +799,7 @@ def main():
     
     # Count parameters
     total_params = sum(p.numel() for p in model.parameters())
-    trainable_params = sum(p. numel() for p in model.parameters() if p.requires_grad)
+    trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
     print(f"\n🧠 Model parameters:")
     print(f"  Total:       {total_params:,}")
     print(f"  Trainable:  {trainable_params:,}")
@@ -814,10 +814,10 @@ def main():
     criterion = nn.CrossEntropyLoss(weight=class_weights)
     optimizer = optim.Adam(model.parameters(), lr=Config.LEARNING_RATE, weight_decay=Config.WEIGHT_DECAY)
     # Fixed:  Removed verbose parameter
-    scheduler = optim.lr_scheduler. ReduceLROnPlateau(optimizer, mode='min', factor=0.5, patience=5)
+    scheduler = optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode='min', factor=0.5, patience=5)
     
     print(f"\n⚖️ Class weights:")
-    for i, (class_name, weight) in enumerate(zip(Config.CLASS_NAMES, class_weights. cpu().numpy())):
+    for i, (class_name, weight) in enumerate(zip(Config.CLASS_NAMES, class_weights.cpu().numpy())):
         print(f"{class_name:<25s}: {weight:.4f}")
     
     # Step 7: Train model
@@ -828,7 +828,7 @@ def main():
     )
     
     # Step 8: Load best model for evaluation
-    checkpoint = torch.load(os.path.join(Config.OUTPUT_DIR, 'checkpoints', 'best_model. pth'))
+    checkpoint = torch.load(os.path.join(Config.OUTPUT_DIR, 'checkpoints', 'best_model.pth'))
     model.load_state_dict(checkpoint['model_state_dict'])
     print(f"\n✓ Loaded best model from epoch {checkpoint['epoch']+1}")
     
